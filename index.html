@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DC.KONFIG / Motor Atölyesi</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg:        #0c0a09;
+    --bg-soft:   #1c1917;
+    --bg-card:   rgba(28, 25, 23, 0.4);
+    --border:    #292524;
+    --border-2:  #44403c;
+    --text:      #f5f5f4;
+    --text-dim:  #a8a29e;
+    --text-mid:  #78716c;
+    --text-low:  #57534e;
+    --accent:    #fbbf24;
+    --accent-soft: rgba(251, 191, 36, 0.1);
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Grid arka plan */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-mark div {
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .logo-text-1 {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--text-mid);
+  }
+  .logo-text-2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .header-right {
+    font-size: 0.7rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 4rem 0 3rem 0;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    align-items: end;
+  }
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .hero p {
+    color: var(--text-dim);
+    max-width: 36rem;
+    line-height: 1.6;
+    font-size: 0.9rem;
+  }
+  .hero-stats {
+    text-align: right;
+  }
+  .hero-stats-title {
+    font-size: 0.7rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+  .hero-stats-num {
+    font-size: 1.5rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  .hero-stats-num span {
+    color: var(--text-mid);
+    font-size: 0.8rem;
+  }
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-stats { display: none; }
+  }
+
+  /* KONFİGÜRATÖR */
+  .config {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 2rem;
+    padding-bottom: 6rem;
+  }
+  @media (max-width: 900px) {
+    .config { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    backdrop-filter: blur(8px);
+  }
+  .panel-header {
+    border-bottom: 1px solid var(--border);
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-header-title {
+    font-size: 0.7rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+  .panel-header-num {
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+  .panel-body {
+    padding: 1.5rem;
+  }
+
+  /* Form alanları */
+  .field { margin-bottom: 2rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .field-label {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+  .field-value {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .field-hint {
+    font-size: 0.65rem;
+    color: var(--text-low);
+    margin-top: 0.5rem;
+    line-height: 1.4;
+  }
+
+  .btn-grid {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .btn-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .btn-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .opt-btn {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover { border-color: var(--border-2); }
+  .opt-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .opt-list-btn {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    text-align: left;
+  }
+  .opt-list-btn:hover { border-color: var(--border-2); }
+  .opt-list-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .opt-list-btn span:last-child { color: var(--text-low); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .range-marks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--text-low);
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Sonuçlar */
+  .empty {
+    padding: 4rem 1rem;
+    text-align: center;
+  }
+  .empty-tag {
+    color: var(--text-low);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+  .empty-text {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    max-width: 20rem;
+    margin: 0 auto;
+  }
+  .empty-btn {
+    margin-top: 1.5rem;
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+  }
+  .empty-btn:hover { background: var(--accent-soft); }
+
+  .result-card {
+    border: 1px solid var(--border);
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .result-card:hover { border-color: var(--border-2); }
+  .result-card.active {
+    border-color: var(--accent);
+    background: rgba(251, 191, 36, 0.05);
+  }
+  .result-head {
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .result-left {
+    display: flex;
+    gap: 1rem;
+  }
+  .result-num {
+    font-family: 'Fraunces', serif;
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--text-low);
+    transition: color 0.15s;
+  }
+  .result-card.active .result-num { color: var(--accent); }
+  .result-tag {
+    font-size: 0.65rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.25rem;
+  }
+  .result-specs {
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .result-specs span.dim { color: var(--text-mid); font-size: 0.7rem; }
+  .result-specs span.sep { color: var(--text-low); margin: 0 0.5rem; }
+  .result-right { text-align: right; }
+  .result-price {
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+  .result-tax {
+    font-size: 0.6rem;
+    color: var(--text-low);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  .result-detail {
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+    display: none;
+    font-size: 0.7rem;
+  }
+  .result-card.active .result-detail { display: block; }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .detail-label {
+    color: var(--text-low);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.25rem;
+  }
+  .detail-text { color: var(--text-dim); line-height: 1.5; }
+  .price-breakdown {
+    background: rgba(0,0,0,0.3);
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    font-size: 0.65rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .price-breakdown b { color: var(--text-dim); }
+  .order-btn {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+  }
+  .order-btn:hover { background: #fcd34d; }
+
+  /* Teknik etiketler */
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .tech-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.25);
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+  .tech-tag svg {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    stroke: var(--text-mid);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tech-tag.iyi    { border-color: rgba(74, 222, 128, 0.4); color: #86efac; }
+  .tech-tag.iyi svg { stroke: #86efac; }
+  .tech-tag.kabul  { border-color: rgba(251, 191, 36, 0.4); color: var(--accent); }
+  .tech-tag.kabul svg { stroke: var(--accent); }
+  .tech-tag.zayif  { border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+  .tech-tag.zayif svg { stroke: #fca5a5; }
+  .tech-tag.rahat   { border-color: rgba(74, 222, 128, 0.4); color: #86efac; }
+  .tech-tag.rahat svg { stroke: #86efac; }
+  .tech-tag.dengeli { border-color: rgba(251, 191, 36, 0.4); color: var(--accent); }
+  .tech-tag.dengeli svg { stroke: var(--accent); }
+  .tech-tag.zorlanma { border-color: rgba(248, 113, 113, 0.4); color: #fca5a5; }
+  .tech-tag.zorlanma svg { stroke: #fca5a5; }
+
+  .psu-box {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px dashed var(--border-2);
+    background: rgba(251, 191, 36, 0.04);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .psu-box b {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .footer-note {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    color: var(--text-low);
+    line-height: 1.6;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .stat-box {
+    border: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+  }
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  /* Kur durumu */
+  .kur-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.65rem;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+  }
+  .kur-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.5rem 0;
+    font-size: 0.7rem;
+    color: var(--text-low);
+  }
+  .footer-inner div:last-child {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap header-inner">
+    <div class="logo">
+      <div class="logo-mark"><div></div></div>
+      <div>
+        <div class="logo-text-1">Motor Atölyesi</div>
+        <div class="logo-text-2">DC.KONFIG / v0.1</div>
+      </div>
+    </div>
+    <div class="header-right">Türkiye · Özel Üretim · 3 Gün Teslim</div>
+  </div>
+</header>
+
+<section class="wrap hero">
+  <div>
+    <div class="hero-eyebrow">// Konfigüratör</div>
+    <h1>Tam istediğin <em>motoru</em>,<br>hazır kataloglardan değil.</h1>
+    <p>Voltaj, devir ve tork değerlerini gir. Standart motor + redüktör + enkoder kombinasyonları içinden sana en uygun olanı çıkaralım. Üç iş gününde kapına gelsin.</p>
+    <div style="margin-top: 1.5rem;">
+      <span class="kur-bar"><span class="kur-dot"></span>USD/TRY <span id="kur-deger">yükleniyor...</span></span>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stats-title">Stok Durumu</div>
+    <div class="hero-stats-num">7 <span>motor</span></div>
+    <div class="hero-stats-num">8 <span>redüktör</span></div>
+    <div class="hero-stats-num">3 <span>enkoder</span></div>
+  </div>
+</section>
+
+<section class="wrap config">
+  <!-- SOL: Parametreler -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-header-title">Parametreler</div>
+        <div class="panel-header-num">01 / 02</div>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Besleme Voltajı</span>
+            <span class="field-value" id="voltaj-deger">12V</span>
+          </div>
+          <div class="btn-grid btn-grid-3" id="voltaj-btns"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Hedef Devir</span>
+            <span class="field-value" id="rpm-deger">60 RPM</span>
+          </div>
+          <input type="range" id="rpm-slider" min="5" max="500" value="60">
+          <div class="range-marks"><span>5</span><span>250</span><span>500</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">Hedef Tork</span>
+            <span class="field-value" id="tork-deger">2 Nm</span>
+          </div>
+          <input type="range" id="tork-slider" min="0.1" max="20" step="0.1" value="2">
+          <div class="range-marks"><span>0.1</span><span>10</span><span>20</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-label">Enkoder</span></div>
+          <div id="enkoder-btns"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head"><span class="field-label">Kullanım Şekli</span></div>
+          <div class="btn-grid btn-grid-2" id="kullanim-btns"></div>
+          <div class="field-hint">Sürekli çalışmada %50 ek emniyet payı uygulanır.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SAĞ: Sonuçlar -->
+  <div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-header-title">Önerilen Konfigürasyonlar</div>
+        <div class="panel-header-num">02 / 02</div>
+      </div>
+      <div class="panel-body" id="sonuclar-body"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">03</div>
+        <div class="stat-label">İş Günü Teslim</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Ay Garanti</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Test Edilmiş</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>© Motor Atölyesi · Pilot sürüm</div>
+    <div>İstanbul / Türkiye</div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   VERİ
+   ============================================================ */
+
+// uzunlukMm: motor gövde uzunluğu, stallCarpani: stall akım = nominal × bu
+const MOTORLAR = [
+  { id: "m1", voltaj: 6,  guc: 15,  bosRpm: 6000,  nominalTork: 0.04, akim: 0.8, uzunlukMm: 38, stallCarpani: 6, maliyetUsd: 2.80 },
+  { id: "m2", voltaj: 6,  guc: 30,  bosRpm: 8000,  nominalTork: 0.07, akim: 1.2, uzunlukMm: 45, stallCarpani: 6, maliyetUsd: 3.60 },
+  { id: "m3", voltaj: 12, guc: 15,  bosRpm: 5000,  nominalTork: 0.05, akim: 0.5, uzunlukMm: 38, stallCarpani: 5, maliyetUsd: 3.20 },
+  { id: "m4", voltaj: 12, guc: 50,  bosRpm: 7500,  nominalTork: 0.12, akim: 1.4, uzunlukMm: 52, stallCarpani: 6, maliyetUsd: 5.40 },
+  { id: "m5", voltaj: 12, guc: 150, bosRpm: 9000,  nominalTork: 0.32, akim: 4.2, uzunlukMm: 68, stallCarpani: 7, maliyetUsd: 11.20 },
+  { id: "m6", voltaj: 24, guc: 100, bosRpm: 6500,  nominalTork: 0.28, akim: 2.1, uzunlukMm: 62, stallCarpani: 6, maliyetUsd: 9.80 },
+  { id: "m7", voltaj: 24, guc: 250, bosRpm: 8000,  nominalTork: 0.55, akim: 5.5, uzunlukMm: 78, stallCarpani: 7, maliyetUsd: 16.50 },
+];
+
+const REDUKTORLER = [
+  { id: "r1", oran: 5,    tip: "Planet",  verim: 0.92, uzunlukMm: 22, maliyetUsd: 2.10 },
+  { id: "r2", oran: 10,   tip: "Planet",  verim: 0.90, uzunlukMm: 25, maliyetUsd: 2.40 },
+  { id: "r3", oran: 20,   tip: "Planet",  verim: 0.88, uzunlukMm: 28, maliyetUsd: 2.80 },
+  { id: "r4", oran: 50,   tip: "Planet",  verim: 0.85, uzunlukMm: 34, maliyetUsd: 3.50 },
+  { id: "r5", oran: 100,  tip: "Planet",  verim: 0.81, uzunlukMm: 40, maliyetUsd: 4.20 },
+  { id: "r6", oran: 200,  tip: "Planet",  verim: 0.76, uzunlukMm: 46, maliyetUsd: 5.00 },
+  { id: "r7", oran: 500,  tip: "Solucan", verim: 0.55, uzunlukMm: 55, maliyetUsd: 5.80 },
+  { id: "r8", oran: 30,   tip: "Helisel", verim: 0.89, uzunlukMm: 32, maliyetUsd: 3.70 },
+  { id: "r9", oran: 0,    tip: "Yok",     verim: 1.00, uzunlukMm: 0,  maliyetUsd: 0 },
+];
+
+const ENKODERLER = [
+  { id: "e0", tip: "Enkodersiz",  cozunurluk: 0,    uzunlukMm: 0,  maliyetUsd: 0 },
+  { id: "e1", tip: "Hall Effect", cozunurluk: 11,   uzunlukMm: 12, maliyetUsd: 1.10 },
+  { id: "e2", tip: "Magnetic",    cozunurluk: 1024, uzunlukMm: 15, maliyetUsd: 2.40 },
+  { id: "e3", tip: "Optik",       cozunurluk: 2500, uzunlukMm: 18, maliyetUsd: 4.30 },
+];
+
+// Satış / stok verileri (gerçek sistemde DB'den gelir)
+const URUN_VERISI = {
+  "12_50_50_e2": { stok: 8,  son30GunSatis: 22 },
+  "12_150_100_e3": { stok: 3,  son30GunSatis: 18 },
+  "6_30_20_e1": { stok: 45, son30GunSatis: 2 },
+};
+
+const RAKIP_FIYATLARI = {
+  "12_50_50_e2": 2650,
+  "12_150_100_e3": 4400,
+  "6_30_20_e1": 1180,
+};
+
+/* ============================================================
+   FİYAT MOTORU (üç katmanlı)
+   ============================================================ */
+
+const FIYAT_AYARLARI = {
+  hedefMarj: 0.55,
+  montaj: 150,
+  test: 80,
+  kargo: 60,
+  rakipPolitikasi: 0.92, // rakipten %8 ucuz
+  minMarjKoruma: 1.15,   // en az %15 marj
+};
+
+let kurCache = 34.0; // fallback
+
+async function kurCek() {
+  try {
+    const res = await fetch("https://api.exchangerate.host/latest?base=USD&symbols=TRY");
+    const data = await res.json();
+    if (data.rates && data.rates.TRY) {
+      kurCache = data.rates.TRY;
+    }
+  } catch (e) {
+    console.warn("Kur API'si çalışmadı, varsayılan kullanılıyor:", kurCache);
+  }
+  document.getElementById("kur-deger").textContent = kurCache.toFixed(2) + " ₺";
+  return kurCache;
+}
+
+function fiyatHesapla(motor, red, enkoder) {
+  // Katman 1: Temel maliyet
+  const malzemeUsd = motor.maliyetUsd + red.maliyetUsd + enkoder.maliyetUsd + 1.5; // +bağlantı seti
+  const malzemeTry = malzemeUsd * kurCache;
+  const altMaliyet = malzemeTry + FIYAT_AYARLARI.montaj + FIYAT_AYARLARI.test + FIYAT_AYARLARI.kargo;
+  let fiyat = altMaliyet * (1 + FIYAT_AYARLARI.hedefMarj);
+
+  const katmanlar = { temel: Math.round(fiyat) };
+
+  // Katman 2: Dinamik (stok + satış)
+  const key = `${motor.voltaj}_${motor.guc}_${red.oran}_${enkoder.id}`;
+  const veri = URUN_VERISI[key];
+  let dinamikCarpan = 1.0;
+  let dinamikSebep = "Geçmiş veri yok";
+
+  if (veri) {
+    const sebepler = [];
+    if (veri.stok <= 5) { dinamikCarpan *= 1.10; sebepler.push("kritik stok +%10"); }
+    else if (veri.stok >= 40) { dinamikCarpan *= 0.92; sebepler.push("fazla stok -%8"); }
+
+    if (veri.son30GunSatis >= 15) { dinamikCarpan *= 1.07; sebepler.push("yüksek talep +%7"); }
+    else if (veri.son30GunSatis <= 3) { dinamikCarpan *= 0.95; sebepler.push("düşük talep -%5"); }
+
+    dinamikCarpan = Math.max(0.85, Math.min(1.20, dinamikCarpan));
+    dinamikSebep = sebepler.length > 0 ? sebepler.join(" · ") : "nötr";
+  }
+
+  fiyat = fiyat * dinamikCarpan;
+  katmanlar.dinamik = Math.round(fiyat);
+
+  // Katman 3: Rakip
+  const rakip = RAKIP_FIYATLARI[key];
+  let rakipSebep = "rakip eşleşmesi yok";
+  if (rakip) {
+    const hedef = rakip * FIYAT_AYARLARI.rakipPolitikasi;
+    if (fiyat > hedef) {
+      fiyat = hedef;
+      rakipSebep = `rakip ${rakip}₺ → bizim politika %8 altı`;
+    } else {
+      rakipSebep = `rakip ${rakip}₺, biz zaten daha ucuzuz`;
+    }
+  }
+  katmanlar.rakip = Math.round(fiyat);
+
+  // Minimum kâr koruması
+  const minSatis = altMaliyet * FIYAT_AYARLARI.minMarjKoruma;
+  if (fiyat < minSatis) {
+    fiyat = minSatis;
+  }
+
+  return {
+    final: Math.round(fiyat),
+    katmanlar,
+    aciklamalar: {
+      malzeme: `${malzemeUsd.toFixed(2)}$ × ${kurCache.toFixed(2)} = ${Math.round(malzemeTry)}₺`,
+      operasyon: `Montaj+Test+Kargo: ${FIYAT_AYARLARI.montaj + FIYAT_AYARLARI.test + FIYAT_AYARLARI.kargo}₺`,
+      dinamik: dinamikSebep,
+      rakip: rakipSebep,
+    },
+  };
+}
+
+/* ============================================================
+   TEKNİK ANALİZ
+   ============================================================ */
+
+function teknikAnaliz(motor, red, enkoder, hedefRpm, hedefTork) {
+  // 1) TOPLAM UZUNLUK (motor + redüktör + enkoder)
+  const toplamUzunluk = motor.uzunlukMm + red.uzunlukMm + enkoder.uzunlukMm;
+
+  // 2) DEVİR SAPMASI
+  const oran = red.oran === 0 ? 1 : red.oran;
+  const cikisRpm = motor.bosRpm / oran;
+  const sapmaPct = ((cikisRpm - hedefRpm) / hedefRpm) * 100;
+  const sapmaMutlak = Math.abs(sapmaPct);
+
+  let sapmaDurum;
+  if (sapmaMutlak < 10) sapmaDurum = "iyi";
+  else if (sapmaMutlak < 25) sapmaDurum = "kabul";
+  else sapmaDurum = "zayif";
+
+  // 3) TORK / HIZ DENGESİ
+  // Çıkış torkunun motor nominal noktası üzerindeki yükü
+  const cikisTork = motor.nominalTork * oran * red.verim;
+  const torkRezervi = cikisTork / hedefTork; // ne kadar fazlası var
+
+  // Motor zorlanıyor mu? (yük / nominal noktası)
+  // Yük çıkış torkunu üreten motor torku ≈ hedefTork / (oran × verim)
+  const motorYukTork = hedefTork / (oran * red.verim);
+  const yuklenmePct = (motorYukTork / motor.nominalTork) * 100;
+
+  let dengeDurum;
+  if (yuklenmePct < 60) dengeDurum = "rahat";
+  else if (yuklenmePct < 90) dengeDurum = "dengeli";
+  else dengeDurum = "zorlanma";
+
+  // 4) STALL AKIMI VE GÜÇ KAYNAĞI ÖNERİSİ
+  const stallAkim = motor.akim * motor.stallCarpani;
+  // Önerilen güç kaynağı: nominal akımın 1.5 katı süreklilik için yeter,
+  // ama kalkış darbesini karşılamak için stall'ın %60'ı civarı tavsiye edilir
+  const onerilenAmper = Math.max(motor.akim * 1.5, stallAkim * 0.6);
+  // Yuvarlama: yaygın PSU değerlerine en yakını
+  const psuAdaylari = [1, 2, 3, 5, 7.5, 10, 15, 20, 30];
+  const onerilenPsu = psuAdaylari.find(a => a >= onerilenAmper) || Math.ceil(onerilenAmper);
+
+  return {
+    toplamUzunluk,
+    sapma: { pct: sapmaPct, mutlak: sapmaMutlak, durum: sapmaDurum },
+    denge: { yuklenmePct, durum: dengeDurum, torkRezervi },
+    guc: {
+      stallAkim: stallAkim.toFixed(1),
+      onerilenAmper: onerilenAmper.toFixed(1),
+      onerilenPsu,
+      voltaj: motor.voltaj,
+    },
+  };
+}
+
+/* ============================================================
+   ÖNERİ ALGORİTMASI
+   ============================================================ */
+
+function konfigurasyonOner() {
+  const sonuclar = [];
+  const motorAdaylari = MOTORLAR.filter(m => m.voltaj === state.voltaj);
+
+  for (const motor of motorAdaylari) {
+    for (const red of REDUKTORLER) {
+      const oran = red.oran === 0 ? 1 : red.oran;
+      const cikisRpm = motor.bosRpm / oran;
+      const cikisTork = motor.nominalTork * oran * red.verim;
+
+      const rpmFark = Math.abs(cikisRpm - state.hedefRpm) / state.hedefRpm;
+      const torkOrani = cikisTork / state.hedefTork;
+
+      if (torkOrani < 1.1) continue;
+      if (rpmFark > 0.4) continue;
+      if (state.kullanim === "surekli" && torkOrani < 1.5) continue;
+
+      const skor = rpmFark * 100 + Math.abs(torkOrani - 2) * 20;
+      sonuclar.push({ motor, red, cikisRpm, cikisTork, torkOrani, skor });
+    }
+  }
+
+  sonuclar.sort((a, b) => a.skor - b.skor);
+  return sonuclar.slice(0, 3);
+}
+
+/* ============================================================
+   STATE & RENDER
+   ============================================================ */
+
+const state = {
+  voltaj: 12,
+  hedefRpm: 60,
+  hedefTork: 2,
+  enkoderId: "e0",
+  kullanim: "aralikli",
+  secilen: null,
+};
+
+function render() {
+  // Voltaj butonları
+  const voltajBtns = document.getElementById("voltaj-btns");
+  voltajBtns.innerHTML = "";
+  [6, 12, 24].forEach(v => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn" + (state.voltaj === v ? " active" : "");
+    btn.textContent = v + "V";
+    btn.onclick = () => { state.voltaj = v; state.secilen = null; render(); };
+    voltajBtns.appendChild(btn);
+  });
+  document.getElementById("voltaj-deger").textContent = state.voltaj + "V";
+
+  // Slider değerleri
+  document.getElementById("rpm-deger").textContent = state.hedefRpm + " RPM";
+  document.getElementById("tork-deger").textContent = state.hedefTork + " Nm";
+
+  // Enkoder butonları
+  const enkBtns = document.getElementById("enkoder-btns");
+  enkBtns.innerHTML = "";
+  ENKODERLER.forEach(e => {
+    const btn = document.createElement("button");
+    btn.className = "opt-list-btn" + (state.enkoderId === e.id ? " active" : "");
+    btn.innerHTML = `<span>${e.tip}</span><span>${e.cozunurluk > 0 ? e.cozunurluk + " PPR" : "—"}</span>`;
+    btn.onclick = () => { state.enkoderId = e.id; state.secilen = null; render(); };
+    enkBtns.appendChild(btn);
+  });
+
+  // Kullanım butonları
+  const kulBtns = document.getElementById("kullanim-btns");
+  kulBtns.innerHTML = "";
+  [{id: "aralikli", l: "Aralıklı"}, {id: "surekli", l: "Sürekli"}].forEach(k => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn" + (state.kullanim === k.id ? " active" : "");
+    btn.textContent = k.l;
+    btn.onclick = () => { state.kullanim = k.id; state.secilen = null; render(); };
+    kulBtns.appendChild(btn);
+  });
+
+  // Sonuçlar
+  const enkoder = ENKODERLER.find(e => e.id === state.enkoderId);
+  const oneriler = konfigurasyonOner();
+  const sonuclarBody = document.getElementById("sonuclar-body");
+  sonuclarBody.innerHTML = "";
+
+  if (oneriler.length === 0) {
+    sonuclarBody.innerHTML = `
+      <div class="empty">
+        <div class="empty-tag">// Sonuç Yok</div>
+        <div class="empty-text">Bu parametrelerle stoğumuzdan uygun kombinasyon çıkmadı. Voltaj veya tork değerini değiştirmeyi deneyin, ya da özel teklif isteyin.</div>
+        <button class="empty-btn">Özel Teklif İste →</button>
+      </div>
+    `;
+    return;
+  }
+
+  oneriler.forEach((o, i) => {
+    const fiyat = fiyatHesapla(o.motor, o.red, enkoder);
+    const teknik = teknikAnaliz(o.motor, o.red, enkoder, state.hedefRpm, state.hedefTork);
+    const aktif = state.secilen === i;
+
+    // SVG ikonlar
+    const ikonUzunluk = '<svg viewBox="0 0 24 24"><path d="M3 12h18M3 8v8M21 8v8"/></svg>';
+    const ikonSapma   = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    const ikonDenge   = '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 8l-3 6h6zM17 8l-3 6h6z"/></svg>';
+    const ikonAkim    = '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-2 8 9-12h-7z"/></svg>';
+
+    const sapmaText = (teknik.sapma.pct >= 0 ? "+" : "") + teknik.sapma.pct.toFixed(0) + "%";
+    const dengeText = teknik.denge.durum === "rahat" ? "Rahat çalışma"
+                    : teknik.denge.durum === "dengeli" ? "Dengeli yük"
+                    : "Zorlanma riski";
+
+    const card = document.createElement("div");
+    card.className = "result-card" + (aktif ? " active" : "");
+    card.innerHTML = `
+      <div class="result-head">
+        <div class="result-left">
+          <div class="result-num">0${i + 1}</div>
+          <div>
+            <div class="result-tag">${o.motor.voltaj}V · ${o.motor.guc}W · ${o.red.tip} ${o.red.oran > 0 ? "1:" + o.red.oran : ""}</div>
+            <div class="result-specs">
+              ${Math.round(o.cikisRpm)} <span class="dim">RPM</span>
+              <span class="sep">/</span>
+              ${o.cikisTork.toFixed(2)} <span class="dim">Nm</span>
+            </div>
+            <div class="tech-tags">
+              <span class="tech-tag">${ikonUzunluk}${teknik.toplamUzunluk} mm</span>
+              <span class="tech-tag ${teknik.sapma.durum}">${ikonSapma}sapma ${sapmaText}</span>
+              <span class="tech-tag ${teknik.denge.durum}">${ikonDenge}${dengeText}</span>
+              <span class="tech-tag">${ikonAkim}stall ${teknik.guc.stallAkim}A</span>
+            </div>
+          </div>
+        </div>
+        <div class="result-right">
+          <div class="result-price">${fiyat.final.toLocaleString("tr-TR")} ₺</div>
+          <div class="result-tax">KDV Dahil</div>
+        </div>
+      </div>
+      <div class="result-detail">
+        <div class="detail-grid">
+          <div>
+            <div class="detail-label">Motor</div>
+            <div class="detail-text">${o.motor.voltaj}V · ${o.motor.guc}W<br>Boş devir: ${o.motor.bosRpm} RPM<br>Nominal akım: ${o.motor.akim} A<br>Gövde: ${o.motor.uzunlukMm} mm</div>
+          </div>
+          <div>
+            <div class="detail-label">Redüktör</div>
+            <div class="detail-text">${o.red.tip}<br>${o.red.oran > 0 ? "Oran: 1:" + o.red.oran : "Doğrudan tahrik"}<br>Verim: %${Math.round(o.red.verim * 100)}<br>Uzunluk: ${o.red.uzunlukMm} mm</div>
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div>
+            <div class="detail-label">Toplam Boyut</div>
+            <div class="detail-text">${teknik.toplamUzunluk} mm (motor+redüktör${enkoder.uzunlukMm > 0 ? "+enkoder" : ""})</div>
+          </div>
+          <div>
+            <div class="detail-label">Tork Rezervi</div>
+            <div class="detail-text">${teknik.denge.torkRezervi.toFixed(1)}× hedef · motor yükü %${teknik.denge.yuklenmePct.toFixed(0)}</div>
+          </div>
+        </div>
+        <div class="psu-box">
+          <b>Güç kaynağı tavsiyesi:</b> ${teknik.guc.voltaj}V <b>${teknik.guc.onerilenPsu}A</b> (veya üstü). Stall akımı yaklaşık ${teknik.guc.stallAkim}A olduğu için kalkış darbesini karşılayacak rezerv bırakıldı. PWM sürücü kullanılacaksa sürücünün anlık akım limiti en az ${Math.ceil(teknik.guc.stallAkim)}A olmalı.
+        </div>
+        <button class="order-btn">Bu Konfigürasyonu Sipariş Et →</button>
+      </div>
+    `;
+    card.onclick = (e) => {
+      if (e.target.classList.contains("order-btn")) return;
+      state.secilen = aktif ? null : i;
+      render();
+    };
+    sonuclarBody.appendChild(card);
+  });
+
+  const note = document.createElement("div");
+  note.className = "footer-note";
+  note.innerHTML = "// Konfigürasyonlar mevcut stoğa göre hesaplanır. Listede görmediğiniz özel istekler için \"Özel Teklif\" formunu kullanın. Tüm ürünler test edilmiş etiket ile gönderilir, 1 yıl üretim hatası garantilidir.";
+  sonuclarBody.appendChild(note);
+}
+
+// Slider eventleri
+document.getElementById("rpm-slider").addEventListener("input", (e) => {
+  state.hedefRpm = Number(e.target.value);
+  state.secilen = null;
+  render();
+});
+document.getElementById("tork-slider").addEventListener("input", (e) => {
+  state.hedefTork = Number(e.target.value);
+  state.secilen = null;
+  render();
+});
+
+// Başlat
+kurCek().then(() => render());
+</script>
+
+</body>
+</html>
